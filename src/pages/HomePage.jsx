@@ -8,6 +8,7 @@ import { CareNeeds } from "../components/CareNeeds";
 import { HomeFaq } from "../components/HomeFaq";
 import { CommunityGallery } from "../components/CommunityGallery";
 import { asset } from "../lib";
+import "./homeMonitorLink.css";
 
 const weightServices = [
   [Scale, "weightServices.oneToOne.title", "weightServices.oneToOne.summary", "/one-to-one-weight-loss"],
@@ -32,6 +33,25 @@ export function HomePage() {
     </section>
 
     <InsuranceLogos />
+
+    <section id="home-cgm" className="home-cgm" aria-labelledby="home-cgm-title">
+      <div className="home-cgm-copy">
+        <h2 id="home-cgm-title">{t("home.monitorTitle")}</h2>
+        <p>{t("home.monitorIntro")}</p>
+        <SiteLink className="button button-primary" to="/cgm">
+          {t("home.monitorAction")} <ArrowRight size={18} aria-hidden="true" />
+        </SiteLink>
+      </div>
+      <div className="home-cgm-products">
+        {[["lingo", "Abbott", "Lingo"], ["stelo", "Dexcom", "Stelo"]].map(([brand, maker, name]) =>
+          <SiteLink className="home-cgm-product" to={`/cgm?brand=${brand}`} key={brand}>
+            <img src={asset("cgm/" + brand + "-device.webp")} alt="" loading="lazy" />
+            <span><small>{maker}</small><strong>{name}</strong></span>
+            <ArrowRight size={19} aria-hidden="true" />
+          </SiteLink>
+        )}
+      </div>
+    </section>
 
     <CareNeeds />
 

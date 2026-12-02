@@ -6055,3 +6055,9 @@ body { font-size: 18px; line-height: 1.72; }
   .care-guide-booking { padding: 64px 16px; }
   .care-guide-booking .button { width: 100%; }
 }
+
+@media (min-width: 1181px) and (max-width: 1600px) {
+  .clinic-header .clinic-header-inner { grid-template-columns: auto 1fr auto; gap: 12px; width: min(1380px, calc(100% - 36px)); }
+  .clinic-nav > a, .clinic-nav > button { padding-inline: 7px; }
+  .clinic-header-actions .header-book-button { max-width: 186px; white-space: normal; text-align: center; line-height: 1.2; }
+}

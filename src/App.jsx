@@ -1,9 +1,10 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AboutPage } from "./pages/AboutPage";
 import { BookPage } from "./pages/BookPage";
 import { BookingRedirectPage } from "./pages/BookingRedirectPage";
 import { BookingWhatsAppPage } from "./pages/BookingWhatsAppPage";
 import { HomePage } from "./pages/HomePage";
+import { CgmPage } from "./pages/CgmPage";
 import { InsurancePage } from "./pages/InsurancePage";
 import { Glp1CarePage } from "./pages/Glp1CarePage";
 import { MedicalDirectorPage } from "./pages/MedicalDirectorPage";
@@ -21,9 +22,19 @@ import { TermsPage } from "./pages/TermsPage";
 import { RecipesPage } from "./pages/RecipesPage";
 import { RecipeDetailPage } from "./pages/RecipeDetailPage";
 
+function LegacyCgmLink({ brand }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  params.set("brand", brand);
+  return <Navigate replace to={{ pathname: "/cgm", search: params.toString() }} />;
+}
+
 export default function App() {
   return <BrowserRouter basename={import.meta.env.BASE_URL}><Routes>
     <Route path="/" element={<HomePage />} />
+    <Route path="/cgm" element={<CgmPage key="catalog" />} />
+    <Route path="/cgm/lingo" element={<LegacyCgmLink brand="lingo" />} />
+    <Route path="/cgm/stelo" element={<LegacyCgmLink brand="stelo" />} />
     <Route path="/medical-weight-loss" element={<MedicalWeightLossPage />} />
     <Route path="/glp1-care" element={<Glp1CarePage />} />
     <Route path="/one-to-one-weight-loss" element={<OneToOneWeightLossPage />} />

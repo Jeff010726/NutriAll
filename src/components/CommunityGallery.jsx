@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import "./communityVideo.css";
+import { SiteLink } from "./SiteLink";
 
 const videoId = "1ispmn2tlgv68y9HEyjFR1zf116m1c";
 const platform = "https://www.ganjingworld.com";
@@ -17,6 +18,7 @@ export function CommunityGallery() {
         <a href={platform + "/video/" + videoId} target="_blank" rel="noopener noreferrer">
           {t("community.videoSource")}
         </a>
+        <p><SiteLink to="/cgm">{t("nav.cgm")} →</SiteLink></p>
       </header>
       <iframe
         src={platform + "/embed/" + videoId}

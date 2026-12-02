@@ -448,6 +448,19 @@ Object.assign(resources.es.translation.community, {
   videoSource: "Ver en Gan Jing World",
 });
 
+resources.en.translation.nav.cgm = "Glucose monitors";
+resources.en.translation.home.monitorIntro = "A small sensor on your upper arm shows how your glucose changes after meals and exercise. If you’d like help reading the patterns, choose a package that includes a review with a NutriAll dietitian.";
+resources["zh-CN"].translation.home.monitorIntro = "把小传感器戴在上臂，就能在手机上看到吃饭、运动前后的血糖变化。想知道曲线和自己的饮食有什么关系，也可以选择包含注册营养师数据解读的套餐。";
+resources["zh-TW"].translation.home.monitorIntro = "把小感測器戴在上臂，就能在手機上看到吃飯、運動前後的血糖變化。想瞭解曲線和自己的飲食有什麼關係，也可以選擇包含註冊營養師數據解讀的方案。";
+resources.es.translation.home.monitorIntro = "Un pequeño sensor en el brazo te muestra cómo cambia tu glucosa después de comer o hacer ejercicio. Si quieres ayuda para interpretar las curvas, puedes elegir un paquete con una revisión de tus datos por un dietista de NutriAll.";
+Object.assign(resources.en.translation.home, { monitorTitle: "Continuous glucose monitors", monitorAction: "Compare sensors and packages" });
+Object.assign(resources["zh-CN"].translation.home, { monitorTitle: "连续葡萄糖监测仪（CGM）", monitorAction: "比较产品和套餐" });
+Object.assign(resources["zh-TW"].translation.home, { monitorTitle: "連續葡萄糖監測儀（CGM）", monitorAction: "比較產品和方案" });
+Object.assign(resources.es.translation.home, { monitorTitle: "Monitores continuos de glucosa", monitorAction: "Comparar sensores y paquetes" });
+resources["zh-CN"].translation.nav.cgm = "血糖监测 CGM";
+resources["zh-TW"].translation.nav.cgm = "血糖監測 CGM";
+resources.es.translation.nav.cgm = "CGM";
+
 i18n.use(LanguageDetector).use(initReactI18next).init({
   resources,
   fallbackLng: "en",
