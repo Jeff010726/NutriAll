@@ -1,0 +1,41 @@
+.community-video {
+  width: min(92%, 1280px);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.community-video h2 {
+  margin: .5rem 0 1rem;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.18;
+}
+
+.community-video header > p:not(.eyebrow) {
+  line-height: 1.7;
+}
+
+.community-video a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.community-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+  background: #172e28;
+}
+
+@media (max-width: 760px) {
+  .community-video {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

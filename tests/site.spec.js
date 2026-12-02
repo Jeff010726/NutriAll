@@ -100,35 +100,24 @@ test("care needs uses varied looping bubbles instead of service cards", async ({
   await expectNoHorizontalOverflow(page);
 });
 
-test("community gallery loads real event media and loops without an empty rail", async ({ page }) => {
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  await page.goto("./?lng=zh-CN", { waitUntil: "networkidle" });
-  const gallery = page.locator(".community-gallery");
-  await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery.getByRole("heading", { name: "近期社区课程与专业活动" })).toBeVisible();
-  await expect.poll(() => gallery.locator("img").evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
-  const coverage = await gallery.locator(".community-gallery-rail").evaluateAll((rails) => rails.map((rail) => ({
-    viewportWidth: rail.clientWidth,
-    groupWidth: rail.querySelector(".community-gallery-group")?.getBoundingClientRect().width ?? 0,
-  })));
-  expect(coverage.every(({ viewportWidth, groupWidth }) => groupWidth >= viewportWidth)).toBe(true);
-  const portraitWidth = await gallery.locator(".community-gallery-rail-1 .community-gallery-group").first().locator(".is-video").first().evaluate((item) => item.getBoundingClientRect().width);
-  const landscapeWidth = await gallery.locator(".community-gallery-rail-1 .community-gallery-group").first().locator(".is-landscape").first().evaluate((item) => item.getBoundingClientRect().width);
-  expect(portraitWidth).toBeCloseTo(240, 1);
-  expect(landscapeWidth).toBeCloseTo(390, 1);
-  await expect(gallery.locator("video")).toHaveJSProperty("muted", true);
-  await gallery.hover();
-  await expect(gallery.locator(".community-gallery-track").first()).toHaveCSS("animation-play-state", "running");
-  await page.addStyleTag({ content: ".community-gallery-track { animation: none !important; }" });
-  await gallery.screenshot({ path: "test-results/community-gallery-desktop.png" });
+test("home features the community talk on mobile and desktop", async ({ page }) => {
+  const platform = "https://www.ganjingworld.com";
+  const id = "1ispmn2tlgv68y9HEyjFR1zf116m1c";
+  await page.route(platform + "/embed/" + id, route => route.fulfill({ contentType: "text/html", body: "<title>Community talk</title>" }));
+  await page.goto("./?lng=zh-CN");
+  const section = page.locator("#community-video");
+  const player = section.locator("iframe");
+  await expect(player).toHaveAttribute("src", platform + "/embed/" + id);
+  await expect(section.getByRole("link", { name: "在干净世界观看" })).toHaveAttribute("href", platform + "/video/" + id);
+  await expect(page.locator(".community-gallery-track")).toHaveCount(0);
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload({ waitUntil: "networkidle" });
-  await gallery.scrollIntoViewIfNeeded();
-  await expect.poll(() => gallery.locator("img").evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
-  await page.locator(".booking-activity-close").click({ timeout: 3_000 }).catch(() => {});
-  await expectNoHorizontalOverflow(page);
-  await gallery.screenshot({ path: "test-results/community-gallery-mobile.png" });
+  for (const width of [390, 2560]) {
+    await page.setViewportSize({ width, height: 960 });
+    await section.scrollIntoViewIfNeeded();
+    const box = await player.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
 });
 
 test("every condition bubble has a detailed plain-language Chinese guide", async ({ page }) => {

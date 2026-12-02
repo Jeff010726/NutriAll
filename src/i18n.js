@@ -427,6 +427,27 @@ Object.assign(resources["zh-CN"].translation.book, { formTitle: "预约免费 15
 Object.assign(resources["zh-TW"].translation.book, { formTitle: "預約免費 15 分鐘電話諮詢", formIntro: "留下聯絡方式和方便接聽電話的時間，我們會聯絡你。保險資料可以選填。", error: "提交暫未成功，已填寫的內容仍在，請稍後重試。" });
 Object.assign(resources.es.translation.book, { formTitle: "Reserve una consulta telefónica gratuita de 15 minutos", formIntro: "Deje sus datos de contacto y un horario conveniente para llamarle. Los datos del seguro son opcionales.", error: "No pudimos enviar su solicitud. Sus datos siguen en el formulario; inténtelo de nuevo." });
 
+Object.assign(resources.en.translation.community, {
+  videoTitle: "What can a glucose monitor tell you?",
+  videoIntro: "In this community talk, dietitian Xiaofang Tan explains how to read glucose levels from finger sticks and wearable sensors.",
+  videoSource: "Watch on Gan Jing World",
+});
+Object.assign(resources["zh-CN"].translation.community, {
+  videoTitle: "血糖监测仪上的数字怎么看？",
+  videoIntro: "在这场社区讲座里，营养师谭晓芳讲解指尖测血糖和佩戴动态血糖仪有什么不同，以及怎样看懂测出来的数值。",
+  videoSource: "在干净世界观看",
+});
+Object.assign(resources["zh-TW"].translation.community, {
+  videoTitle: "血糖監測儀上的數字怎麼看？",
+  videoIntro: "在這場社區講座裡，營養師譚曉芳介紹指尖測血糖與連續血糖監測的差別，以及怎麼看懂測量結果。",
+  videoSource: "在乾淨世界觀看",
+});
+Object.assign(resources.es.translation.community, {
+  videoTitle: "¿Qué indican las cifras del monitor de glucosa?",
+  videoIntro: "En esta charla comunitaria, la dietista Xiaofang Tan explica cómo interpretar las mediciones de glucosa del dedo y de un sensor continuo.",
+  videoSource: "Ver en Gan Jing World",
+});
+
 i18n.use(LanguageDetector).use(initReactI18next).init({
   resources,
   fallbackLng: "en",
