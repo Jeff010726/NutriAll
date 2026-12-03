@@ -53,6 +53,8 @@ export function HomePage() {
       </div>
     </section>
 
+    <CommunityGallery />
+
     <CareNeeds />
 
     <CareJourney />
@@ -84,8 +86,6 @@ export function HomePage() {
         <div className="community-home-actions"><SiteLink className="button button-secondary" to="/community-programs">{t("community.homeAction")}</SiteLink><SiteLink className="button button-primary" to="/community-programs/inquiry">{t("community.book")}</SiteLink></div>
       </div>
     </section>
-
-    <CommunityGallery />
 
     <HomeFaq />
 

@@ -5,6 +5,9 @@ import { BookingRedirectPage } from "./pages/BookingRedirectPage";
 import { BookingWhatsAppPage } from "./pages/BookingWhatsAppPage";
 import { HomePage } from "./pages/HomePage";
 import { CgmPage } from "./pages/CgmPage";
+import { LegacyPolicyRedirect, StorePolicyPage } from "./pages/StorePolicyPage";
+import { storePolicyLinks } from "./storePolicyContent";
+import { AccessibilityPage } from "./pages/AccessibilityPage";
 import { InsurancePage } from "./pages/InsurancePage";
 import { Glp1CarePage } from "./pages/Glp1CarePage";
 import { MedicalDirectorPage } from "./pages/MedicalDirectorPage";
@@ -48,6 +51,11 @@ export default function App() {
     <Route path="/recipes/:slug" element={<RecipeDetailPage />} />
     <Route path="/diabetes-education" element={<DiabetesEducationPage />} />
     <Route path="/privacy" element={<PrivacyPage />} />
+    <Route path="/purchase-policy" element={<LegacyPolicyRedirect />} />
+    {storePolicyLinks.map(([label, path]) =>
+      <Route key={path} path={path} element={<StorePolicyPage slug={path.split("/").pop()} label={label} />} />
+    )}
+    <Route path="/accessibility" element={<AccessibilityPage />} />
     <Route path="/terms" element={<TermsPage />} />
     <Route path="/conditions/:condition" element={<ConditionPage />} />
     <Route path="/coverage" element={<Navigate replace to="/insurance" />} />

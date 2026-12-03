@@ -449,6 +449,14 @@ Object.assign(resources.es.translation.community, {
 });
 
 resources.en.translation.nav.cgm = "Glucose monitors";
+resources.en.translation.policy = { label: "Policies and help", cookies: "Cookies", medical: "Medical disclaimer", delivery: "Shipping", returns: "Returns & refunds", cancellation: "Cancellations & rescheduling", accessibility: "Accessibility" };
+resources["zh-CN"].translation.policy = { label: "政策与帮助", cookies: "Cookie 说明", medical: "医疗免责声明", delivery: "配送说明", returns: "退货与退款", cancellation: "取消与改期", accessibility: "无障碍帮助" };
+resources["zh-TW"].translation.policy = { label: "政策與協助", cookies: "Cookie 說明", medical: "醫療免責聲明", delivery: "配送說明", returns: "退貨與退款", cancellation: "取消與改期", accessibility: "無障礙協助" };
+resources.es.translation.policy = { label: "Políticas y ayuda", cookies: "Cookies", medical: "Aviso médico", delivery: "Envíos", returns: "Devoluciones y reembolsos", cancellation: "Cancelaciones y cambios", accessibility: "Accesibilidad" };
+Object.assign(resources.en.translation.policy, { payment: "Payment & pricing", contact: "Contact information", cookieStorage: "How we use browser storage", cookieSettings: "Your browser settings" });
+Object.assign(resources["zh-CN"].translation.policy, { payment: "付款与定价", contact: "联系信息", cookieStorage: "网站如何使用浏览器存储", cookieSettings: "怎样管理 Cookie" });
+Object.assign(resources["zh-TW"].translation.policy, { payment: "付款與定價", contact: "聯絡資訊", cookieStorage: "網站如何使用瀏覽器儲存", cookieSettings: "如何管理 Cookie" });
+Object.assign(resources.es.translation.policy, { payment: "Pagos y precios", contact: "Información de contacto", cookieStorage: "Uso del almacenamiento del navegador", cookieSettings: "Configuración del navegador" });
 resources.en.translation.home.monitorIntro = "A small sensor on your upper arm shows how your glucose changes after meals and exercise. If you’d like help reading the patterns, choose a package that includes a review with a NutriAll dietitian.";
 resources["zh-CN"].translation.home.monitorIntro = "把小传感器戴在上臂，就能在手机上看到吃饭、运动前后的血糖变化。想知道曲线和自己的饮食有什么关系，也可以选择包含注册营养师数据解读的套餐。";
 resources["zh-TW"].translation.home.monitorIntro = "把小感測器戴在上臂，就能在手機上看到吃飯、運動前後的血糖變化。想瞭解曲線和自己的飲食有什麼關係，也可以選擇包含註冊營養師數據解讀的方案。";
@@ -457,6 +465,34 @@ Object.assign(resources.en.translation.home, { monitorTitle: "Continuous glucose
 Object.assign(resources["zh-CN"].translation.home, { monitorTitle: "连续葡萄糖监测仪（CGM）", monitorAction: "比较产品和套餐" });
 Object.assign(resources["zh-TW"].translation.home, { monitorTitle: "連續葡萄糖監測儀（CGM）", monitorAction: "比較產品和方案" });
 Object.assign(resources.es.translation.home, { monitorTitle: "Monitores continuos de glucosa", monitorAction: "Comparar sensores y paquetes" });
+Object.assign(resources.en.translation.policy, {
+  cookieUse: "Cookies and browser storage help remember your language. Visit identifiers and campaign details help us measure website use. Meta Pixel and embedded video services may also use cookies when their content loads.",
+  cookieControls: "You can block third-party cookies or clear this site's stored data in your browser settings. Clearing site data can reset your language choice. Blocking cookies alone may not stop all analytics requests.",
+  accessIntro: "Get help reading a page, using a form or finding information in your preferred language.",
+  reading: "Reading and navigation", readingHelp: "Use your browser’s zoom or text-size settings to enlarge the page. Use Tab to move between links and controls, and Shift + Tab to move back.",
+  feedback: "Ask for help", feedbackHelp: "Tell the team which page or form you were using, where you got stuck and how you prefer to receive the information. You can request a free call below.",
+});
+Object.assign(resources["zh-CN"].translation.policy, {
+  cookieUse: "Cookie 和浏览器存储可以记住你的语言选择。我们使用访问标识和广告来源资料了解网站使用情况。加载 Meta Pixel 或嵌入视频时，相关服务商也可能使用 Cookie。",
+  cookieControls: "你可以在浏览器设置中阻止第三方 Cookie，或清除此网站的存储数据。清除后可能需要重新选择语言。仅阻止 Cookie 仍可能产生访问统计请求。",
+  accessIntro: "如果看不清页面、填写表单有困难，或希望用熟悉的语言了解服务，可以向团队寻求帮助。",
+  reading: "阅读与操作", readingHelp: "可使用浏览器的缩放或文字大小设置放大页面。使用键盘时，按 Tab 移到下一个链接或控件，按 Shift + Tab 返回上一个。",
+  feedback: "需要协助时", feedbackHelp: "请告诉我们你在哪个页面或表单遇到困难、卡在哪一步，以及希望用什么方式了解信息。你可以在下方预约免费电话。",
+});
+Object.assign(resources.es.translation.policy, {
+  cookieUse: "Las cookies y el almacenamiento del navegador permiten recordar el idioma. Los identificadores de visita y los datos de campaña nos ayudan a medir el uso del sitio. Meta Pixel y los vídeos integrados también pueden utilizar cookies.",
+  cookieControls: "En su navegador puede bloquear cookies de terceros o borrar los datos de este sitio. Al borrarlos quizás deba elegir el idioma otra vez. Bloquear cookies por sí solo puede no impedir todas las solicitudes de analítica.",
+  accessIntro: "Puede pedir ayuda para leer una página, completar un formulario u obtener información en su idioma.",
+  reading: "Lectura y navegación", readingHelp: "Use el zoom o el tamaño de texto del navegador para ampliar la página. Con el teclado, pulse Tab para avanzar entre enlaces y controles y Mayús + Tab para retroceder.",
+  feedback: "Solicitar ayuda", feedbackHelp: "Indique en qué página o formulario tuvo dificultades, el paso en el que se detuvo y cómo prefiere recibir la información. Puede solicitar una llamada gratuita a continuación.",
+});
+Object.assign(resources["zh-TW"].translation.policy, {
+  cookieUse: "Cookie 與瀏覽器儲存可以記住語言選擇。我們使用造訪識別碼及廣告來源資料瞭解網站使用情況。載入 Meta Pixel 或嵌入影片時，服務商也可能使用 Cookie。",
+  cookieControls: "你可以在瀏覽器設定中封鎖第三方 Cookie 或清除此網站的儲存資料。清除後可能需要重新選擇語言。僅封鎖 Cookie 仍可能產生瀏覽統計請求。",
+  accessIntro: "如需協助閱讀網頁、填寫表單或以熟悉的語言瞭解服務，可以向團隊求助。",
+  reading: "閱讀與操作", readingHelp: "可用瀏覽器的縮放或文字大小設定放大頁面。按 Tab 移到下一個連結或控制項，按 Shift + Tab 回到上一個。",
+  feedback: "尋求協助", feedbackHelp: "請告訴我們頁面或表單名稱、遇到困難的步驟，以及希望如何取得資訊。你可以在下方預約免費電話。",
+});
 resources["zh-CN"].translation.nav.cgm = "血糖监测 CGM";
 resources["zh-TW"].translation.nav.cgm = "血糖監測 CGM";
 resources.es.translation.nav.cgm = "CGM";

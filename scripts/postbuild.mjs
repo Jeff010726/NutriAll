@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { storePolicyLinks } from "../src/storePolicyContent.js";
 
 const distDir = path.resolve("dist");
 const indexPath = path.join(distDir, "index.html");
@@ -26,6 +27,9 @@ const routes = [
   "diabetes-education",
   "privacy",
   "terms",
+  "purchase-policy",
+  ...storePolicyLinks.map(([, url]) => url.slice(1)),
+  "accessibility",
   "conditions/pcos",
   "conditions/thyroid-health",
   "conditions/digestive-health",

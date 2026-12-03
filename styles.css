@@ -5575,6 +5575,25 @@ body { font-size: 18px; line-height: 1.72; }
 .clinic-about .dietitian-role, .clinic-about .dietitian-details span { font-size: 14px; }
 .clinic-footer .clinic-footer-brand > p, .clinic-footer nav a { font-size: 17px; }
 .clinic-footer > .clinic-footer-legal { font-size: 15px; }
+.clinic-footer .footer-policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 17px;
+  margin-top: 18px;
+  max-width: 510px;
+  scroll-margin-top: 110px;
+}
+.clinic-footer .footer-policies a {
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #435850;
+  text-decoration: underline;
+  text-decoration-color: #a3b2aa;
+  text-underline-offset: 3px;
+}
+.policy-page section[id] { scroll-margin-top: 110px; }
 .booking-hero-highlights span, .form-field label, .patient-type-field legend, .patient-type-options span, .insurance-fields > p { font-size: 16px; }
 .booking-hero-image span, .form-disclaimer { font-size: 14px; }
 .intake-submit { font-size: 17px; }
@@ -5700,6 +5719,8 @@ body { font-size: 18px; line-height: 1.72; }
 .policy-page header small { display: block; margin-top: 18px; color: var(--clinic-muted); }
 .policy-page > div section { padding: 0 0 28px; margin-bottom: 28px; border-bottom: 1px solid var(--clinic-line); }
 .policy-page h2 { margin: 0 0 10px; font-size: 24px; }
+.policy-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.policy-links a { color: var(--clinic-green); text-underline-offset: .2em; }
 .policy-page section p, .policy-contact { margin: 0; color: var(--clinic-text); font-size: 17px; line-height: 1.75; }
 .policy-contact { font-weight: 750; }
 .diabetes-choice-grid { width: min(1100px, calc(100% - 56px)); margin: 74px auto 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
