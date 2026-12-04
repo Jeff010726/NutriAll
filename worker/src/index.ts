@@ -26,7 +26,13 @@ import { submitContact } from "./contact";
 import { submitCommunityInquiry } from "./communityInquiry";
 import { manageRecipes, publicRecipes, recipeMedia, recipeSitemap } from "./recipes";
 import { manageNewsletter } from "./newsletter";
+import { orderDetail, flushOrderMail } from "./orderOperations";
+import { salesOverview } from "./salesOverview";
+import { liveRequest, reviewRequest, liveReady } from "./liveCheckout";
+import { isLive } from "./commerceDb";
+import { shippingSettings } from "./shippingSettings";
 import { publicBookingActivity } from "./bookingActivity";
+import { adminTestOrders, stripeTestWebhook } from "./stripeTestOrders";
 import { responseHeaders, json, serverError } from "./http";
 import {
   manageSurveyArchive,
@@ -66,6 +72,12 @@ function adminResponse(request: Request, env: Env) {
   if (url.pathname === "/admin/api/analytics/dashboard" && request.method === "GET") return adminAnalyticsDashboard(request, env);
   if (url.pathname === "/admin/api/analytics/ads" && request.method === "GET") return adminAdsAnalytics(request, env);
   if (url.pathname === "/admin/api/bookings" && request.method === "GET") return adminBookings(request, env);
+  if(url.pathname==="/admin/api/payment-requests" && isLive(env))return reviewRequest(request,env);
+  const orderMatch = url.pathname.match(/^\/admin\/api\/orders\/(cs_(?:test|live)_[A-Za-z0-9]+)$/);
+  if(url.pathname==="/admin/api/shipping-settings")return shippingSettings(request,env,true);
+  if (url.pathname === "/admin/api/sales-overview" && request.method === "GET") return salesOverview(request,env);
+  if (orderMatch && orderMatch[1].startsWith(isLive(env)?"cs_live_":"cs_test_")) return orderDetail(request,env,orderMatch[1]);
+  if (url.pathname === (isLive(env)?"/admin/api/orders":"/admin/api/test-orders") && ["GET","POST"].includes(request.method)) return adminTestOrders(request, env);
   if (url.pathname === "/admin/api/bookings/sheet-status" && request.method === "GET") return adminBookingSheetStatus(request, env);
   if (url.pathname === "/admin/api/bookings/sheet-sync" && request.method === "POST") return adminBookingSheetSync(request, env);
   if (url.pathname === "/admin/api/bookings/update" && request.method === "POST") return adminUpdateBooking(request, env);
@@ -147,6 +159,16 @@ async function surveyResponse(request: Request, env: Env, pathname?: string) {
 
 async function route(request: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(request.url);
+  if(url.pathname==="/api/store/status")return Response.json({enabled:liveReady(env)},{headers:{"Cache-Control":"no-store"}});
+  if(["/api/store/quote","/api/store/request"].includes(url.pathname))return liveRequest(request,env);
+  if(url.pathname==="/api/store/result" && request.method==="POST"){
+    const data=await request.json().catch(()=>null) as {id?:string}|null;
+    if(!isLive(env)||!/^cs_live_[a-zA-Z0-9]+$/.test(data?.id||""))return new Response(null,{status:400});
+    const row=await env.DB?.prepare("SELECT payment_state,amount_cents FROM store_orders WHERE session_id=?").bind(data?.id).first<{payment_state:string;amount_cents:number}>();
+    return Response.json({paid:row?.payment_state==="paid",amount:row?.amount_cents},{headers:{"Cache-Control":"no-store"}});
+  }
+  if (url.pathname === (isLive(env)?"/api/stripe/webhook":"/api/stripe/test-webhook") && request.method === "POST") return stripeTestWebhook(request, env);
+  if (url.pathname === "/api/shipping/quote") return shippingSettings(request,env,false);
 
   const legacySiteHosts = new Set(["nutriallwellness.com", "www.nutriallwellness.com"]);
   const legacyAdminHost = "admin.nutriallwellness.com";
@@ -247,9 +269,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      return await route(request, env, ctx);
+      const response = await route(request, env, ctx);
+      const path = new URL(request.url).pathname;
+      if (response.ok && request.method === "POST" && (path.startsWith("/admin/api/orders/") || path === "/admin/api/test-orders" || path === "/api/stripe/test-webhook" || path === "/api/stripe/webhook" || path === "/admin/api/orders")) {
+        ctx.waitUntil(flushOrderMail(env));
+      }
+      return response;
     } catch (error) {
       return serverError(request, env, error instanceof Error ? error.message : undefined);
     }
+  },
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(flushOrderMail(env));
   },
 };

@@ -1,3 +1,4 @@
+import { commerceStyles } from "./commerceStyles";
 import { getDb } from "./db";
 import { randomId, sha256, verifyPassword } from "./crypto";
 import { badRequest, json, readJson, responseHeaders } from "./http";
@@ -582,6 +583,14 @@ export function adminPage(request: Request, env: Env) {
     .nav { display: grid; gap: 8px; }
     .nav button, .logout { border: 0; border-radius: 8px; padding: 10px 12px; color: inherit; background: transparent; text-align: left; cursor: pointer; font-weight: 700; }
     .nav button.active, .nav button:hover, .logout:hover { background: rgba(255,255,255,.12); }
+    .side .nav > a, .nav-group summary { display:block; padding:10px 12px; border-radius:8px; font-weight:700; color:inherit; text-decoration:none; cursor:pointer; }
+    .nav-group summary { list-style:none; display:flex; align-items:center; justify-content:space-between; }
+    .nav-group summary::-webkit-details-marker { display:none; }
+    .nav-group summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); margin-right:4px; }
+    .nav-group[open] summary::after { transform:rotate(45deg); }
+    .side .nav > a:hover, .nav-group summary:hover, .nav-group:has(.active) summary { background:rgba(255,255,255,.08); }
+    .nav-group > div { display:grid; gap:2px; margin:4px 0 2px 18px; padding-left:8px; border-left:1px solid #52616d; }
+    .nav-group button { font-size:14px; font-weight:500; }
     .logout { margin-top: auto; }
     .main { margin-left: 248px; padding: 24px 28px 32px; min-width: 0; }
     .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
@@ -760,6 +769,7 @@ export function adminPage(request: Request, env: Env) {
       .mobile-inline-actions button, .mobile-inline-actions a { min-height: 46px; display: grid; place-items: center; padding: 10px; border: 1px solid #b9c9c1; border-radius: 6px; background: white; color: var(--mobile-green); font-weight: 850; text-decoration: none; }
       .mobile-inline-actions .primary { border-color: var(--mobile-green); background: var(--mobile-green); color: white; }
     }
+    ${commerceStyles}
   </style>
 </head>
 <body>
@@ -777,22 +787,33 @@ export function adminPage(request: Request, env: Env) {
   <div id="app" class="shell hidden">
     <aside class="side">
       <div class="brand">NutriAll Admin</div>
-      <nav class="nav">
+      <nav class="nav" aria-label="Admin navigation">
         <button type="button" data-view="dashboard" class="active">Dashboard</button>
-        <button type="button" data-view="traffic">Traffic</button>
-        <button type="button" data-view="sources">Sources</button>
-        <button type="button" data-view="ads">Ads</button>
-        <button type="button" data-view="locations">Locations</button>
-        <button type="button" data-view="conversions">Conversions</button>
+        <button type="button" data-view="testOrders">Orders</button>
         <button type="button" data-view="bookings">Bookings</button>
-        <button type="button" data-view="whatsapp">WhatsApp Opens</button>
-        <button type="button" data-view="kalix">Kalix Opens</button>
-        <button type="button" data-view="communityInquiries">Community Inquiries</button>
-        <a href="https://newsletter.nutriallwellness.org/manage" target="_blank" rel="noopener noreferrer" style="color:inherit;padding:10px 12px;text-decoration:none;font-weight:700">Customers & Newsletter ↗</a>
-        <a href="https://recipes.nutriallwellness.org/manage" target="_blank" rel="noopener noreferrer" style="color:inherit;padding:10px 12px;text-decoration:none;font-weight:700">Recipe Manager ↗</a>
+        <details class="nav-group">
+          <summary>Analytics</summary>
+          <div>
+            <button type="button" data-view="traffic">Traffic</button>
+            <button type="button" data-view="sources">Sources</button>
+            <button type="button" data-view="ads">Ads</button>
+            <button type="button" data-view="locations">Locations</button>
+            <button type="button" data-view="conversions">Conversions</button>
+            <button type="button" data-view="whatsapp">WhatsApp Opens</button>
+            <button type="button" data-view="kalix">Kalix Opens</button>
+          </div>
+        </details>
+        <details class="nav-group">
+          <summary>Customers</summary>
+          <div>
+            <button type="button" data-view="leads">Contact Leads</button>
+            <button type="button" data-view="members">Members</button>
+          </div>
+        </details>
+        <a href="https://newsletter.nutriallwellness.org/manage" target="_blank" rel="noopener noreferrer">Newsletter ↗</a>
         <button type="button" data-view="classSignups">Class Signups</button>
-        <button type="button" data-view="leads">Contact Leads</button>
-        <button type="button" data-view="members">Members</button>
+        <button type="button" data-view="communityInquiries">Community Inquiries</button>
+        <a href="https://recipes.nutriallwellness.org/manage" target="_blank" rel="noopener noreferrer">Recipe Manager ↗</a>
       </nav>
       <button type="button" class="logout" id="logout">Sign out</button>
     </aside>
@@ -840,7 +861,7 @@ export function adminPage(request: Request, env: Env) {
     const $ = (id) => document.getElementById(id);
     const text = (value) => value == null || value === "" ? "-" : String(value);
     const num = (value) => Number(value || 0).toLocaleString();
-    const date = (value) => value ? new Date(value).toLocaleString() : "-";
+    const date = (value) => value ? new Date(value).toLocaleString("en-US") : "-";
     async function api(path, options = {}) {
       const res = await fetch(path, { credentials: "include", headers: options.body ? { "Content-Type": "application/json" } : undefined, ...options });
       const data = await res.json().catch(() => ({}));
@@ -934,12 +955,15 @@ export function adminPage(request: Request, env: Env) {
       document.body.classList.toggle("analytics-view", analyticsViews.includes(state.view));
       $("refresh").textContent = isMobileAdmin() && !analyticsViews.includes(state.view) ? "↻" : "Refresh";
       document.querySelectorAll("[data-view]").forEach(function (item) { item.classList.toggle("active", item.dataset.view === state.view); });
+      const group = document.querySelector(".side [data-view].active")?.closest("details");
+      if (group) group.open = true;
       const mobilePrimary = state.view === "overview" ? "overview" : state.view === "bookings" ? "bookings" : state.view === "classSignups" ? "classSignups" : analyticsViews.includes(state.view) ? "dashboard" : "more";
       document.querySelectorAll("[data-mobile-view]").forEach(function (item) { item.classList.toggle("active", item.dataset.mobileView === mobilePrimary); });
       $("mobile-more").classList.toggle("active", mobilePrimary === "more");
     }
     async function setView(view) {
       state.view = view;
+      selectedOrder = null;
       closeMobileSheet();
       syncChrome();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1210,6 +1234,34 @@ export function adminPage(request: Request, env: Env) {
         return '<article class="insight"><strong>Insight ' + (index + 1) + '</strong><div>' + escapeHtml(item) + '</div></article>';
       }).join("") + '</section>';
     }
+    async function mountSales() {
+      const section=document.createElement("section");
+      section.className="sales-overview";section.textContent="Loading sales…";$("content").prepend(section);
+      try {
+        const s=await api("/admin/api/sales-overview"+rangeQuery());
+        if(!section.isConnected)return;
+        const format=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
+        const metric=(name,value)=>'<div><span>'+name+'</span><strong>'+value+'</strong></div>';
+        const span=s.last-s.first+1, stride=Math.max(1,Math.ceil(span/30));
+        const bins=Array.from({length:Math.ceil(span/stride)},()=>({gross:0,refunds:0}));
+        for(const [key,rows] of [["gross",s.payments],["refunds",s.refundDays]])for(const row of rows){
+          const idx=Math.floor((Date.parse(row.date)/86400000-s.first)/stride);bins[idx][key]+=row[key];
+        }
+        const peak=Math.max(1,...bins.map(b=>Math.max(b.gross,b.refunds)));
+        function period(day){return new Date(day*86400000).toISOString().slice(0,10);}
+        const bars=bins.map((b,i)=>{
+          const tooltip=period(s.first+i*stride)+" · Sales "+format(b.gross)+" · Refund "+format(b.refunds);
+          return '<div title="'+tooltip+'"><i style="height:'+100*b.gross/peak+'%"></i><i style="height:'+100*b.refunds/peak+'%"></i></div>';
+        }).join("");
+        const ranking=s.products.map(p=>'<li><div><b>'+escapeHtml(p.description.replace(" (Sandbox)",""))+'</b><small>'+p.orders+(p.orders===1?" order":" orders")+'</small></div><strong>'+format(p.gross)+'</strong></li>').join("");
+        section.innerHTML='<header><div><h2>Sales overview</h2><small>'+period(s.first)+' — '+period(s.last)+' · UTC</small></div><span class="om-badge om-purple">${env.COMMERCE_MODE==="live"?"Stripe Live":"Stripe Sandbox"}</span></header>'
+          +'<div class="sales-kpis">'+metric("Gross sales",format(s.gross))+metric("Successful refunds",format(s.refunds))+metric("Net after refunds",format(s.net))+metric("Paid orders",s.orders)+metric("Average order value",s.average==null?"—":format(s.average))+'</div>'
+          +'<div class="sales-analysis"><div><h3>Sales trend</h3><p class="sales-legend">● Gross sales <span>● Refunds</span></p><div class="sales-plot" role="img" aria-label="Sales and refunds, chart maximum '+format(peak)+'"><small>'+format(peak)+'</small><div class="sales-bars">'+bars+'</div></div><div class="sales-axis"><span>'+period(s.first)+'</span><span>'+period(s.last)+'</span></div></div>'
+          +'<div><h3>Top products by sales</h3><ul>'+ (ranking||'<li>No paid orders in this period.</li>')+'</ul></div></div>'
+          +'<footer><small>Sales use the order creation date. Refunds use the creation date of successful refund records. Amounts are in USD before processing fees.</small></footer>';
+        section.querySelector("footer").append(orderButton("View orders →",()=>setView("testOrders")));
+      }catch{if(section.isConnected)section.textContent="Sales data is unavailable. Refresh to try again.";}
+    }
     function renderDashboard(data) {
       $("title").textContent = "Dashboard";
       $("content").innerHTML = (isMobileAdmin() ? mobileAnalyticsTabs() : "") + insightsHtml(data) + metricsHtml(data) + '<section class="chart-grid">'
@@ -1220,6 +1272,7 @@ export function adminPage(request: Request, env: Env) {
         + panel("Locations", "Top countries by activity", barList(data.topCountries, "count"), false)
         + panel("Devices", "Desktop, mobile, and tablet split", barList(data.topDevices, "count"), false)
         + '</section>';
+      mountSales();
       bindCharts();
       bindAnalyticsTabs();
     }
@@ -1505,6 +1558,7 @@ export function adminPage(request: Request, env: Env) {
         + '<div class="mobile-section-heading"><h2>Recent bookings</h2><button type="button" id="mobile-view-all-bookings">View all</button></div><div id="mobile-recent-bookings"></div>';
       const recentContainer = $("mobile-recent-bookings");
       recentContainer.innerHTML = '<div class="mobile-list">' + (bookings.length ? bookings.slice(0, 4).map(function (booking) { return mobileBookingCard(booking, true); }).join("") : '<div class="mobile-empty">No recent bookings.</div>') + '</div>';
+      mountSales();
       bindMobileBookingCards(bookings.slice(0, 4));
       $("mobile-view-all-bookings").addEventListener("click", function () { setView("bookings"); });
       $("mobile-whatsapp-stat").addEventListener("click", function () { setView("whatsapp"); });
@@ -1810,6 +1864,259 @@ export function adminPage(request: Request, env: Env) {
       });
       renderRows(["Created", "Age", "Gender", "Gender Other", "Race/Ethnicity", "Language", "Language Other", "State", "Education", "Insurance", "Conditions", "Blood Sugar Monitoring", "Diabetes Medications", "Insurance Card", "Agreement", "Agreement Version", "Accepted At", "Email", "Email Error"], rows);
     }
+    const dollars = cents => "USD " + (cents/100).toFixed(2);
+    function orderButton(label, handler) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.onclick = async function () {
+        btn.disabled = true;
+        try { await handler(); } catch (error) { window.alert(error.message); }
+        finally { btn.disabled = false; }
+      };
+      return btn;
+    }
+    let selectedOrder = null, orderSearch = "", orderFilter = "all", orderSort = "recent";
+    function orderStatus(o) {
+      if (o.cancelled===2) return "Cancellation pending";
+      if (o.cancelled) return "Cancelled";
+      if (o.refunded === o.amount_cents && o.payment_state === "paid") return "Fully refunded";
+      if (o.refunded > 0) return "Partial refund";
+      return ({paid:"Paid", expired:"Expired", unpaid:"Awaiting payment"})[o.payment_state];
+    }
+    async function paymentRequests(){
+      const path="/admin/api/payment-requests";
+      const data=await api(path);
+      if(state.view!=="testOrders")return;
+      $("title").textContent="Payment requests";$("range-caption").textContent="Review eligibility and delivery before issuing a payment link.";
+      const content=$("content");content.replaceChildren(orderButton("Back to orders",loadTestOrders));
+      if(!data.ready){const p=document.createElement("p");p.textContent="Configure live Stripe credentials and webhook signing secret.";content.append(p);}
+      for(const o of data.requests){
+        const el=document.createElement("section");el.className="om-panel";
+        for(const value of [o.brand+" · "+o.offer+" · "+o.status,o.recipient+" · "+o.email+" · "+o.phone,[o.street,o.city,o.state,o.zip].join(", "),dollars(o.subtotal)+" + "+dollars(o.fee)+" shipping",o.existing_patient?"Existing patient pricing requested":"",o.acknowledged?"Customer acknowledged usage limits":""]){
+          if(!value)continue;const p=document.createElement("p");p.textContent=value;el.append(p);
+        }
+        if(["pending","issuing"].includes(o.status))el.append(orderButton("Approve and create payment link",async()=>{
+          const units=o.offer==="education"?Number(prompt("Confirmed number of sensors included in this package",o.units||"")):0;
+          if(o.offer==="education"&&!(units>0))return;
+          if(!confirm("Confirm eligibility, any patient discount, package contents, shipping and applicable sales terms with the customer before issuing this live payment link."))return;
+          await api(path,{method:"POST",body:JSON.stringify({id:o.id,approve:true,units})});await paymentRequests();
+        }));
+        if(o.status==="pending")el.append(orderButton("Decline request",async()=>{
+          if(confirm("Decline this request?")){await api(path,{method:"POST",body:JSON.stringify({id:o.id,approve:false})});await paymentRequests();}
+        }));
+        if(o.status==="approved"&&o.checkout_url)el.append(orderButton("Copy customer payment link",()=>navigator.clipboard.writeText(o.checkout_url)));
+        content.append(el);
+      }
+      if(!data.requests.length){const p=document.createElement("p");p.textContent="No purchase requests yet.";content.append(p);}
+    }
+    async function loadShippingSettings(){
+      const path="/admin/api/shipping-settings";
+      const {zones,revision,states}=await api(path);
+      if(state.view!=="testOrders")return;
+      $("title").textContent="Shipping settings";
+      $("range-caption").textContent="US destinations · Rates in USD";
+      const content=$("content");
+      content.innerHTML='<div id="shipping-toolbar"></div><p>Enabled zones are checked from top to bottom. The first matching brand, state and ZIP sets the rate. Destinations outside all enabled zones cannot check out.</p><div id="shipping-zones"></div><p role="status" id="shipping-status"></p><div id="shipping-save"></div>';
+      const rows=$("shipping-zones");
+      function addZone(z){
+        const el=document.createElement("section");el.className="om-panel";el.style.marginBottom="14px";
+        el.innerHTML='<label>Zone name<input name="zone" maxlength="60" placeholder="e.g. Northeast"></label><label>Products<select name="brand"><option value="both">Both brands</option><option value="stelo">Dexcom Stelo</option><option value="lingo">Abbott Lingo</option></select></label><label>US state codes (comma-separated)<input name="states" placeholder="NY, NJ"></label><button type="button" data-all>All 50 states and DC</button><label>ZIP filters (optional)<input name="zips" placeholder="10001, 112*"></label><p>Leave ZIP filters empty to include every ZIP in the selected states.</p><label>Flat shipping per order (USD)<input name="fee" type="number" min="0" step="0.01"></label><label>Free shipping from merchandise subtotal (USD, optional)<input name="threshold" type="number" min="0" step="0.01"></label><p>Lingo always ships free within eligible zones.</p><label><input name="enabled" type="checkbox"> Enabled</label><div class="zone-actions"></div>';
+        const field=n=>el.querySelector('[name="'+n+'"]');
+        field("zone").value=z.name; field("brand").value=z.brand;
+        field("states").value=z.states.join(", ");field("zips").value=z.zips.join(", ");
+        field("fee").value=(z.fee/100).toFixed(2);field("threshold").value=z.freeAt===null?"":(z.freeAt/100).toFixed(2);
+        field("enabled").checked=z.enabled;
+        function rateFields(){
+          const free=field("brand").value==="lingo";
+          field("fee").disabled=free;field("threshold").disabled=free;
+          if(free){field("fee").value="0.00";field("threshold").value="";}
+        }
+        field("brand").onchange=rateFields;rateFields();
+        el.querySelector("[data-all]").onclick=()=>{field("states").value=states.join(", ");};
+        el.querySelector(".zone-actions").append(orderButton("Move up",()=>{if(el.previousElementSibling)rows.insertBefore(el,el.previousElementSibling);}),orderButton("Move down",()=>{if(el.nextElementSibling)rows.insertBefore(el.nextElementSibling,el);}),orderButton("Remove zone",()=>{if(confirm("Remove this zone from the draft?"))el.remove();}));
+        rows.append(el);
+      }
+      zones.forEach(addZone);
+      $("shipping-toolbar").append(orderButton("Back to orders",loadTestOrders),orderButton("Add shipping zone",()=>addZone({name:"",brand:"both",states:[],zips:[],fee:0,freeAt:null,enabled:false})));
+      $("shipping-save").append(orderButton("Save shipping rules",async()=>{
+        function cents(v){if(!/^[0-9]+(?:[.][0-9]{1,2})?$/.test(v))throw Error("Enter a USD amount with at most two decimal places.");return Math.round(Number(v)*100);}
+        const edited=Array.from(rows.children).map(el=>{
+          const field=n=>el.querySelector('[name="'+n+'"]');
+          const codes=n=>Array.from(new Set(field(n).value.toUpperCase().split(/[, ]+/).filter(Boolean)));
+          return {name:field("zone").value.trim(),brand:field("brand").value,states:codes("states"),zips:codes("zips"),fee:cents(field("fee").value),freeAt:field("threshold").value===""?null:cents(field("threshold").value),enabled:field("enabled").checked};
+        });
+        await api(path,{method:"PUT",body:JSON.stringify({revision,zones:edited})});await loadShippingSettings();$("shipping-status").textContent="Shipping rules saved.";
+      }));
+    }
+    async function loadTestOrders() {
+      if (selectedOrder) return openOrder(selectedOrder);
+      $("title").textContent = "Orders";
+      $("range-caption").textContent = "${env.COMMERCE_MODE==="live"?"Stripe Live":"Stripe Sandbox"} · Latest 500 orders";
+      const data = await api("${env.COMMERCE_MODE==="live"?"/admin/api/orders":"/admin/api/test-orders"}");
+      if (state.view !== "testOrders") return;
+      const start = $("start-date").value, end = $("end-date").value;
+      const orders = data.orders.filter(order => {
+        const day = new Date(order.created_at*1000).toISOString().slice(0,10);
+        return (!start || day>=start) && (!end || day<=end);
+      });
+      $("range-caption").textContent = "${env.COMMERCE_MODE==="live"?"Stripe Live":"Stripe Sandbox"} · Filtered by order creation date (UTC)";
+      const content = $("content");
+      content.innerHTML = '<section class="om-shell"><div class="om-toolbar"><div id="order-tabs" class="om-tabs" aria-label="Order filters"></div><span id="order-tools"></span></div><div class="om-search"><label>Search orders<input id="order-search" type="search" placeholder="Order number, customer, product or tracking number"></label><label>Sort by<select id="order-sort"><option value="recent">Newest first</option><option value="amount">Highest amount first</option></select></label></div><div id="orders-list"></div><footer id="order-count"></footer></section>';
+      const search = $("order-search"), sort = $("order-sort");
+      search.value = orderSearch;
+      sort.value = orderSort;
+      if(${env.COMMERCE_MODE==="live"})$("order-tools").append(orderButton("Payment requests",paymentRequests));
+      $("order-tools").append(orderButton("Shipping settings",loadShippingSettings));
+      $("order-tools").append(orderButton("Sync Stripe", async () => {
+        await api("${env.COMMERCE_MODE==="live"?"/admin/api/orders":"/admin/api/test-orders"}", {method:"POST"});
+        if(state.view==="testOrders") await loadTestOrders();
+      }));
+      const filters = [
+        ["all","All",()=>true],
+        ["awaiting","Awaiting payment",o=>o.payment_state==="unpaid"&&!o.cancelled],
+        ["unfulfilled","Unfulfilled",o=>o.payment_state==="paid"&&!o.cancelled&&o.refunded<o.amount_cents&&o.delivery==="pending"],
+        ["refunds","Refunded orders",o=>o.refunded>0],
+        ["cancelled","Cancelled",o=>Boolean(o.cancelled)]
+      ];
+      function render() {
+        const tabs=$("order-tabs"); tabs.replaceChildren();
+        for(const [value,label,include] of filters){
+          const button=orderButton(label+" "+orders.filter(include).length,()=>{orderFilter=value;render();});
+          button.setAttribute("aria-pressed",String(orderFilter===value));tabs.append(button);
+        }
+        const matches=filters.find(f=>f[0]===orderFilter)[2];
+        const visible=orders.filter(o=>matches(o)&&[o.session_id,o.description,o.email,o.owner,o.tracking,orderStatus(o)].join(" ").toLowerCase().includes(orderSearch.trim().toLowerCase()));
+        if(orderSort==="amount") visible.sort((a,b)=>b.amount_cents-a.amount_cents);
+        const body=visible.map(o=>{
+          const ref=o.session_id.slice(-10), payment=paymentBadge(o), delivery=deliveryBadge(o);
+          return '<tr><td><button type="button" class="om-order-link" data-order="'+escapeHtml(o.session_id)+'">#'+escapeHtml(ref)+'</button><small>'+escapeHtml(date(o.created_at*1000))+'</small></td><td>'+escapeHtml(o.description.replace(" (Sandbox)",""))+'<small>'+escapeHtml(o.email||"No email")+'</small></td><td>'+payment+'</td><td>'+delivery+'</td><td class="om-number">'+dollars(o.amount_cents)+'</td><td class="om-number">'+(o.refunded?dollars(o.refunded):"—")+'</td></tr>';
+        }).join("");
+        $("orders-list").innerHTML=visible.length?'<table class="om-table"><thead><tr><th>Order</th><th>Product and customer</th><th>Payment status</th><th>Fulfillment</th><th>Amount</th><th>Refunded amount</th></tr></thead><tbody>'+body+'</tbody></table>':'<p class="om-empty">No matching orders.</p>';
+        $("orders-list").querySelectorAll("[data-order]").forEach(button=>button.onclick=()=>openOrder(button.dataset.order).catch(error=>showToast(error.message)));
+        $("order-count").textContent="Orders in range: "+orders.length+" · Showing "+visible.length+" (latest 500 loaded)";
+      }
+      search.oninput=()=>{orderSearch=search.value;render();};sort.onchange=()=>{orderSort=sort.value;render();};render();
+    }
+    function omBadge(label,tone){return '<span class="om-badge om-'+tone+'">'+escapeHtml(label)+'</span>';}
+    function paymentBadge(o){
+      if(o.refunded>0)return omBadge(o.refunded===o.amount_cents?"Full refund":"Partial refund","purple");
+      if(o.payment_state==="paid")return omBadge("Paid","green");
+      return o.payment_state==="unpaid"?omBadge("Awaiting payment","gold"):omBadge("Expired","gray");
+    }
+    function deliveryBadge(o){
+      if(o.cancelled)return omBadge(orderStatus(o),"gray");
+      if(o.refunded===o.amount_cents && o.delivery==="pending")return omBadge("No shipment due","gray");
+      if(o.payment_state!=="paid")return omBadge("Not started","gray");
+      return omBadge(({pending:"Unfulfilled",shipped:"In transit",delivered:"Delivered",returned:"Returned"})[o.delivery]||o.delivery,o.delivery==="pending"?"gold":"gray");
+    }
+    async function openOrder(id) {
+      selectedOrder=id;
+      const path="/admin/api/orders/"+encodeURIComponent(id);
+      const {order:o,refunds,history} = await api(path);
+      if (state.view!=="testOrders" || selectedOrder!==id) return;
+      const content=$("content"); content.replaceChildren();
+      content.append(orderButton("← Back to orders",async()=>{selectedOrder=null;await loadTestOrders();}));
+      $("title").textContent="Order "+id.slice(-12);
+      $("range-caption").textContent="${env.COMMERCE_MODE==="live"?"Stripe Live":"Stripe Sandbox"}";
+      function panel(title) {
+        const el=document.createElement("section");el.className="om-panel";
+        const h=document.createElement("h3");h.textContent=title;el.append(h);content.append(el);return el;
+      }
+      function line(el,value) { const node=document.createElement("p");node.textContent=value;el.append(node); }
+      async function update(action,data={}) {
+        await api(path,{method:"POST",body:JSON.stringify({action,revision:o.revision,...data})});
+        await openOrder(id);
+      }
+      const refunded=refunds.filter(r=>r.state==="succeeded").reduce((a,r)=>a+r.amount,0);
+      const reserved=refunds.filter(r=>!["failed","canceled"].includes(r.state)).reduce((a,r)=>a+r.amount,0);
+      const remaining=o.amount_cents-reserved;
+      const active=o.payment_state==="paid" && !o.cancelled && remaining>0;
+      const layout=document.createElement("div");layout.className="om-detail";content.append(layout);
+      const primary=document.createElement("div"), secondary=document.createElement("aside");
+      layout.append(primary,secondary);
+      const info=panel("Customer and shipping");secondary.append(info);
+      const overview=panel("Order summary");primary.append(overview);
+      const statusRow=document.createElement("div");statusRow.innerHTML=paymentBadge({...o,refunded})+" "+deliveryBadge({...o,refunded});
+      overview.append(statusRow);line(overview,o.description.replace(" (Sandbox)",""));
+      line(overview,"Quantity "+o.quantity+" · "+dollars(o.amount_cents));
+      line(overview,"Created "+date(o.created_at*1000));
+      const destination = [o.shipping_line1,o.shipping_line2,o.shipping_city,o.shipping_region,o.shipping_postal_code,o.shipping_country].filter(Boolean).join(", ");
+      if(o.shipping_zone)line(info,"Shipping zone: "+o.shipping_zone+" · Shipping fee: "+dollars(o.shipping_fee_cents));
+      line(info,"Recipient: "+(o.recipient_name||"Not provided"));
+      line(info,"Contact email: "+(o.email||"Not provided"));
+      line(info,"Delivery phone: "+(o.contact_phone||"Not provided"));
+      line(info,"Checkout shipping address: "+(destination||"Not provided"));
+      if (o.address) line(info,"Staff-updated shipping address: "+o.address);
+      line(info,"Assigned to: "+(o.owner||"Unassigned"));
+      info.append(orderButton("Edit assignment and address",async()=>{
+        const owner=prompt("Assigned to",o.owner);if(owner===null)return;
+        const address=prompt("Shipping address",o.address);if(address===null)return;
+        await update("edit",{owner,address});
+      }),orderButton("Add internal note",async()=>{const note=prompt("Note");if(note)await update("note",{note});}));
+      const fulfil=panel("Fulfillment and services");primary.append(fulfil);
+      line(fulfil,[({pending:"Unfulfilled",shipped:"Shipped",delivered:"Delivered",returned:"Returned"})[o.delivery],o.carrier,o.tracking].filter(Boolean).join(" · "));
+      if(active && ["pending","returned"].includes(o.delivery)) for(const [act,label] of [["ship","Record shipment"],["redeem","Record supplier delivery"]]) {
+        fulfil.append(orderButton(label,async()=>{const carrier=prompt("Carrier or supplier");if(!carrier)return;const tracking=prompt("Tracking or delivery reference");if(tracking)await update(act,{carrier,tracking});}));
+      }
+      if(o.delivery==="shipped") fulfil.append(orderButton("Mark delivered",()=>update("delivered")));
+      if(["shipped","delivered"].includes(o.delivery)) fulfil.append(orderButton("Record returned goods",async()=>{const note=prompt("Reason and condition on return");if(note)await update("return",{note});}));
+      for(const [kind,label] of [["service","dietitian review"],["course","class"]]) {
+        const value=o[kind];if(value==="none")continue;
+        line(fulfil,label+" · "+({pending:"Pending",booked:"Scheduled",completed:"Completed",cancelled:"Cancelled"})[value]);
+        for(const [next,text] of [["booked","Schedule"],["completed","Complete"],["cancelled","Cancel"]]) {
+          if(next==="booked" && (!active||value!=="pending") || next==="completed" && (!active||value!=="booked") || next==="cancelled" && !["pending","booked"].includes(value))continue;
+          fulfil.append(orderButton(text+" "+label,async()=>{const note=prompt("Enter the date and arrangements");if(note)await update(kind,{value:next,note});}));
+        }
+      }
+      const money=panel("Cancellations and refunds");primary.append(money);line(money,"Refunded "+dollars(refunded)+" · Available to refund "+dollars(o.payment_state==="paid"?remaining:0));
+      function refundForm(partial) {
+        money.querySelector(".refund-entry")?.remove();
+        const form=document.createElement("div");form.className="refund-entry";
+        const label=document.createElement("label");label.textContent="Refund amount (USD)";
+        const input=document.createElement("input");input.inputMode="decimal";input.placeholder="0.00";input.readOnly=!partial;
+        if(!partial)input.value=(remaining/100).toFixed(2);
+        label.append(input);
+        const reason=document.createElement("label");reason.textContent="Refund reason";
+        const note=document.createElement("input");note.maxLength=500;reason.append(note);
+        const balance=document.createElement("p");balance.setAttribute("aria-live","polite");
+        const token=crypto.randomUUID();
+        const cents=()=>/^[0-9]+(?:[.][0-9]{1,2})?$/.test(input.value.trim())?Math.round(Number(input.value)*100):0;
+        const submit=orderButton("Confirm refund",async()=>{
+          const amount=cents();
+          if(amount<=0||amount>remaining||(partial&&amount===remaining)||!note.value.trim())throw Error("Check the amount and enter a reason.");
+          if(confirm("Refund "+dollars(amount)+"? Remaining refundable balance: "+dollars(remaining-amount)+". Confirm?")){
+            await update("refund",{amount,note:note.value.trim(),token});
+          }
+        });
+        function preview(){
+          const amount=cents();
+          const valid=amount>0&&amount<=remaining&&(!partial||amount<remaining);
+          balance.textContent=valid?"Remaining refundable balance "+dollars(remaining-amount):"Available to refund "+dollars(remaining);
+          submit.disabled=!valid||!note.value.trim();
+        }
+        input.oninput=preview;note.oninput=preview;preview();
+        form.append(label,reason,balance,submit,orderButton("Close",()=>form.remove()));money.append(form);
+        (partial?input:note).focus();
+      }
+      if(o.payment_state==="unpaid")money.append(orderButton("Cancel unpaid order",async()=>{const note=prompt("Cancellation reason");if(note&&confirm("Close this payment link?"))await update("cancel",{note});}));
+      if(o.payment_state==="paid" && remaining>0){
+        if(remaining>1)money.append(orderButton("Partial refund",()=>refundForm(true)));
+        money.append(orderButton(refunded?"Refund remaining balance":"Full refund",()=>refundForm(false)));
+        if(!o.cancelled && ["pending","returned"].includes(o.delivery))money.append(orderButton("Cancel and refund balance",async()=>{
+          const note=prompt("Cancellation and refund reason");
+          if(note&&confirm("Cancel order and refund  "+dollars(remaining)+"？"))await update("cancel",{amount:remaining,note,token:crypto.randomUUID()});
+        }));
+      }
+      if(o.intent)money.append(orderButton("Reconcile Stripe refunds",()=>update("reconcile")));
+      for(const r of refunds){line(money,dollars(r.amount)+" · "+r.state+" · "+r.reason);
+        if(r.state==="submitting")money.append(orderButton("Retry original refund",()=>update("refund",{amount:r.amount,note:r.reason,token:r.request_id})));
+      }
+      const log=panel("Order timeline");secondary.append(log);log.classList.add("om-timeline");for(const event of history){
+        line(log,[date(event.created*1000),event.action,event.detail,event.notice==="none"?"":"Email "+event.notice,event.notice_error].filter(Boolean).join(" · "));
+        if(["queued","failed"].includes(event.notice))log.append(orderButton("${env.COMMERCE_MODE==="live"?"Send notification":"Send test notification"}",()=>update("email",{noticeId:event.id})));
+      }
+    }
     async function loadMembers() {
       $("title").textContent = "Members";
       $("range-caption").textContent = "";
@@ -1832,6 +2139,7 @@ export function adminPage(request: Request, env: Env) {
     }
     async function load() {
       if (isMobileAdmin() && state.view === "overview") return loadMobileOverview();
+      if (state.view === "testOrders") return loadTestOrders();
       if (state.view === "members") return loadMembers();
       if (state.view === "leads") return loadLeads();
       if (state.view === "bookings") return loadBookings();
@@ -1860,7 +2168,7 @@ export function adminPage(request: Request, env: Env) {
     document.querySelectorAll("[data-view]").forEach(function (button) { button.addEventListener("click", function () { setView(button.dataset.view); }); });
     document.querySelectorAll("[data-mobile-view]").forEach(function (button) { button.addEventListener("click", function () { setView(button.dataset.mobileView); }); });
     $("mobile-more").addEventListener("click", function () {
-      openMobileSheet("More", '<div class="mobile-menu"><button type="button" data-more-view="communityInquiries">Community inquiries</button><button type="button" data-more-view="whatsapp">WhatsApp opens</button><button type="button" data-more-view="kalix">Kalix opens</button><button type="button" data-more-view="leads">Contact leads</button><button type="button" data-more-view="members">Members</button><button type="button" id="mobile-email-system">Email system</button><button type="button" class="danger" id="mobile-sign-out">Sign out</button></div><div class="mobile-detail-note">Signed in as ' + escapeHtml(state.admin?.email || "") + '</div>');
+      openMobileSheet("More", '<div class="mobile-menu"><button type="button" data-more-view="testOrders">Orders</button><button type="button" data-more-view="communityInquiries">Community inquiries</button><button type="button" data-more-view="whatsapp">WhatsApp opens</button><button type="button" data-more-view="kalix">Kalix opens</button><button type="button" data-more-view="leads">Contact leads</button><button type="button" data-more-view="members">Members</button><button type="button" id="mobile-email-system">Email system</button><button type="button" class="danger" id="mobile-sign-out">Sign out</button></div><div class="mobile-detail-note">Signed in as ' + escapeHtml(state.admin?.email || "") + '</div>');
       document.querySelectorAll("[data-more-view]").forEach(function (button) { button.addEventListener("click", function () { setView(button.dataset.moreView); }); });
       $("mobile-email-system").addEventListener("click", openMobileEmailSystem);
       $("mobile-sign-out").addEventListener("click", function () { $("logout").click(); });

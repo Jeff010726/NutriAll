@@ -6,6 +6,7 @@ import { Layout } from "../components/Layout";
 import { SiteLink } from "../components/SiteLink";
 import { asset } from "../lib";
 import "./cgm.css";
+import { SandboxCheckout } from "./SandboxCheckout";
 
 const products = {
   lingo: {
@@ -131,6 +132,7 @@ export function CgmPage() {
               {only && <><label className="cgm-patient"><input type="checkbox" checked={existing} onChange={e => { setExisting(e.target.checked); if (!e.target.checked) setQty(1); }}/>{say("I am an existing NutriAll patient", "我是 NutriAll 的现有患者")}</label>
                 <div className="cgm-quantity"><span>{say("Sensors", "传感器数量")}</span><button aria-label={say("Decrease quantity", "减少数量")} disabled={!existing || qty <= 1} onClick={() => setQty(q => q - 1)}><Minus size={16}/></button><output>{qty}</output><button aria-label={say("Increase quantity", "增加数量")} disabled={!existing} onClick={() => setQty(q => q + 1)}><Plus size={16}/></button></div></>}
               <div aria-live="polite"><small>{only ? qty + " × " + money(unit) : say(...offer.note)}</small><div className="cgm-total"><span>{selected === "lingo" ? say("Total", "合计") : say("Subtotal", "小计")}</span><strong>{money(price)} USD</strong></div><small>{shipping(selected)}</small></div>
+              <SandboxCheckout key={selected} live={!import.meta.env.DEV} brand={selected} offer={offer.id} qty={qty} existing={existing} say={say} />
               <p>{say("We review suitability before arranging delivery. If you choose a service package, we will arrange the dietitian review or class after monitoring.", "我们会先确认产品是否适合你，再安排交付。选择服务套餐后，监测结束时会按套餐安排营养师解读或课程。")}</p>
               <nav className="policy-links" aria-label={say("Store policies", "商店政策")}>
                 <SiteLink to="/policies/payment">{say("Payment", "付款与定价")}</SiteLink>

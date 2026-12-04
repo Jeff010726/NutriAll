@@ -248,6 +248,7 @@ test("desktop admin retains the existing table navigation", async ({ page }) => 
   await page.locator("[data-view='bookings']").click();
   await expect(page.locator(".tablewrap")).toBeVisible();
   await expect(page.locator("thead")).toContainText("Insurance Company");
+  await page.locator(".nav-group summary").filter({ hasText: "Analytics" }).click();
   await page.locator("[data-view='whatsapp']").click();
   await expect(page.getByRole("heading", { name: "WhatsApp Opens" })).toBeVisible();
   await expect(page.locator("thead")).toContainText("Source / Campaign");

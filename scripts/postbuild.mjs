@@ -28,6 +28,7 @@ const routes = [
   "privacy",
   "terms",
   "purchase-policy",
+  "payment-result",
   ...storePolicyLinks.map(([, url]) => url.slice(1)),
   "accessibility",
   "conditions/pcos",

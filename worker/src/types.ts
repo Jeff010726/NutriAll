@@ -1,4 +1,9 @@
 export interface Env {
+  COMMERCE_MODE?: string;
+  STRIPE_LIVE_SECRET_KEY?: string;
+  STRIPE_LIVE_WEBHOOK_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_TEST_WEBHOOK_SECRET?: string;
   APP_ENV: string;
   APP_ORIGIN?: string;
   ALLOWED_ORIGINS?: string;

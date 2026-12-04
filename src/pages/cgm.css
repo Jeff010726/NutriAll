@@ -90,6 +90,14 @@
 .cgm-total, .cgm-quantity { display: flex; align-items: center; gap: .6rem; }
 .cgm-total { justify-content: space-between; border-top: 1px solid #d8ccbc; padding-top: .65rem; margin: .85rem 0 .25rem; }
 .cgm-total strong { font-size: 2rem; }
+.cgm-sandbox-checkout { margin-block: 1.25rem; }
+.cgm-sandbox-checkout label { display: grid; gap: .3rem; margin-block: .8rem; font-size: 1rem; }
+.cgm-sandbox-checkout input { width: 100%; min-height: 44px; padding: .55rem .7rem; font: inherit; border: 1px solid #a7b9ac; border-radius: 6px; }
+.cgm-sandbox-checkout [aria-live]:not(:empty) { margin-block: 1rem; }
+.cgm-sandbox-checkout button[type="submit"] { display: block; margin-top: .65rem; }
+.cgm-sandbox-checkout button { background: #245540; color: white; }
+.cgm-sandbox-checkout button:disabled { opacity: .55; }
+.cgm-sandbox-checkout small { margin-top: .4rem; }
 .cgm-quantity { margin: 1rem 0; }
 .cgm-quantity span { margin-right: auto; }
 .cgm-quantity button { padding: .4rem; width: 44px; display: grid; place-items: center; }

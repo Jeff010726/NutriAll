@@ -5,6 +5,7 @@ import { BookingRedirectPage } from "./pages/BookingRedirectPage";
 import { BookingWhatsAppPage } from "./pages/BookingWhatsAppPage";
 import { HomePage } from "./pages/HomePage";
 import { CgmPage } from "./pages/CgmPage";
+import { SandboxResult } from "./pages/SandboxCheckout";
 import { LegacyPolicyRedirect, StorePolicyPage } from "./pages/StorePolicyPage";
 import { storePolicyLinks } from "./storePolicyContent";
 import { AccessibilityPage } from "./pages/AccessibilityPage";
@@ -35,6 +36,8 @@ function LegacyCgmLink({ brand }) {
 export default function App() {
   return <BrowserRouter basename={import.meta.env.BASE_URL}><Routes>
     <Route path="/" element={<HomePage />} />
+    <Route path="/payment-result" element={<SandboxResult live />} />
+    {import.meta.env.DEV && <Route path="/stripe-preview-result" element={<SandboxResult />} />}
     <Route path="/cgm" element={<CgmPage key="catalog" />} />
     <Route path="/cgm/lingo" element={<LegacyCgmLink brand="lingo" />} />
     <Route path="/cgm/stelo" element={<LegacyCgmLink brand="stelo" />} />

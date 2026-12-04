@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { stripePreview } from "./scripts/stripe-preview-plugin.mjs";
 
 function surveyLocalhost() {
   return {
@@ -23,8 +24,11 @@ function surveyLocalhost() {
 export default defineConfig({
   base: globalThis.process?.env.VITE_BASE || "/",
   publicDir: "assets",
-  plugins: [react(), surveyLocalhost()],
-  server: { proxy: { "/api/recipes": "http://127.0.0.1:8790", "/api/recipe-manage": "http://127.0.0.1:8790", "/api/newsletter-manage": "http://127.0.0.1:8790" } },
+  plugins: [react(), surveyLocalhost(), stripePreview()],
+  server: {
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.wrangler/**", "**/.dev.vars*", "**/.kit-migration-secrets.json", "**/tmp/kit-private/**"] },
+    proxy: { "/api/recipes": "http://127.0.0.1:8790", "/api/recipe-manage": "http://127.0.0.1:8790", "/api/newsletter-manage": "http://127.0.0.1:8790" },
+  },
   build: {
     rollupOptions: {
       input: {
